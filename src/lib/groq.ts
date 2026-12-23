@@ -1,27 +1,26 @@
 import Groq from "groq-sdk";
-import { StyleRule, CorrectionResponse } from "@/types";
+import { CorrectionResponse } from "@/types";
+import { parseCorrection } from "./correctionParsing";
+import { Guidance, formatGuidanceBlock, orderGuidance } from "./guidance";
+import { languageInstruction } from "./languages";
 
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 const MODEL = process.env.GROQ_MODEL || "llama-3.1-8b-instant";
 
-function buildSystemPrompt(rules: StyleRule[], tone?: string, translateTo?: string) {
-  const ruleBlock = rules.length
-    ? rules.map((r, i) => `${i + 1}. ${r.text}`).join("\n")
-    : "None on file yet — use general professional writing conventions.";
-
+function buildSystemPrompt(guidance: Guidance[], tone?: string, translateTo?: string, language?: string) {
   return `You are a precise writing assistant. Fix grammar, spelling, and clarity issues in the user's text.
+${languageInstruction(language)}
 
-Custom style rules retrieved for this text (you MUST follow these; they override generic style):
-${ruleBlock}
+${formatGuidanceBlock(guidance)}
 
 ${tone ? `Target tone: ${tone}.` : ""}
 ${translateTo ? `After correcting, also provide a translation into ${translateTo}.` : ""}
 
-Respond ONLY as JSON, no markdown fences, matching exactly:
+Respond ONLY as a JSON object matching exactly:
 {
   "corrected": "the corrected text",
   "explanation": "1-2 sentence summary of what changed and why",
-  "appliedRules": ["exact text of any rules above that you actually applied"]${
+  "appliedRuleNumbers": [numbers of the rules or excerpts above that you actually applied, e.g. [1, 3]; use [] if none]${
     translateTo ? ',\n  "translated": "translated version of the corrected text"' : ""
   }
 }`;
@@ -29,42 +28,45 @@ Respond ONLY as JSON, no markdown fences, matching exactly:
 
 export async function correctText(
   text: string,
-  rules: StyleRule[],
+  guidance: Guidance[],
   tone?: string,
-  translateTo?: string
+  translateTo?: string,
+  language?: string
 ): Promise<CorrectionResponse> {
-  const completion = await groq.chat.completions.create({
-    model: MODEL,
-    temperature: 0.2,
-    messages: [
-      { role: "system", content: buildSystemPrompt(rules, tone, translateTo) },
-      { role: "user", content: text }
-    ]
-  });
+  // Numbering in the prompt follows this order, so answers are resolved against the same order.
+  const ordered = orderGuidance(guidance);
+  const system = buildSystemPrompt(ordered, tone, translateTo, language);
 
-  const raw = completion.choices[0]?.message?.content ?? "{}";
-  const cleaned = raw.replace(/```json|```/g, "").trim();
+  // JSON mode makes malformed output rare; the retry covers the remainder
+  // (including output that is valid JSON but missing the required fields).
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const completion = await groq.chat.completions.create({
+      model: MODEL,
+      temperature: 0.2,
+      response_format: { type: "json_object" },
+      messages: [
+        { role: "system", content: system },
+        { role: "user", content: text }
+      ]
+    });
 
-  try {
-    return JSON.parse(cleaned) as CorrectionResponse;
-  } catch {
-    // Fallback: return the raw text uncorrected rather than crashing the request
-    return {
-      corrected: text,
-      explanation: "Model returned an unparseable response; showing original text.",
-      appliedRules: []
-    };
+    const raw = completion.choices[0]?.message?.content ?? "";
+    const result = parseCorrection(raw, ordered, !!translateTo);
+    if (result) return result;
   }
+
+  // Fallback: return the original text rather than crashing the request
+  return {
+    corrected: text,
+    explanation: "Model returned an unparseable response; showing original text.",
+    appliedRules: []
+  };
 }
-function buildStreamingSystemPrompt(rules: StyleRule[], tone?: string, translateTo?: string) {
-  const ruleBlock = rules.length
-    ? rules.map((r, i) => `${i + 1}. ${r.text}`).join("\n")
-    : "None on file yet — use general professional writing conventions.";
-
+function buildStreamingSystemPrompt(guidance: Guidance[], tone?: string, translateTo?: string, language?: string) {
   return `You are a precise writing assistant. Fix grammar, spelling, and clarity issues in the user's text.
+${languageInstruction(language)}
 
-Custom style rules retrieved for this text (you MUST follow these; they override generic style):
-${ruleBlock}
+${formatGuidanceBlock(guidance)}
 
 ${tone ? `Target tone: ${tone}.` : ""}
 ${translateTo ? `Also provide a translation into ${translateTo}, included in the metadata below.` : ""}
@@ -75,7 +77,7 @@ Output format (follow EXACTLY):
 3. Then a single JSON object (no markdown fences):
 {
   "explanation": "1-2 sentence summary of what changed and why",
-  "appliedRules": ["exact text of any rules above that you actually applied"]${
+  "appliedRuleNumbers": [numbers of the rules or excerpts above that you actually applied, e.g. [1, 3]; use [] if none]${
     translateTo ? ',\n  "translated": "translated version of the corrected text"' : ""
   }
 }`;
@@ -122,16 +124,17 @@ Respond ONLY as JSON, no markdown fences, matching exactly:
 
 export async function streamCorrectText(
   text: string,
-  rules: StyleRule[],
+  guidance: Guidance[],
   tone?: string,
-  translateTo?: string
+  translateTo?: string,
+  language?: string
 ) {
   return groq.chat.completions.create({
     model: MODEL,
     temperature: 0.2,
     stream: true,
     messages: [
-      { role: "system", content: buildStreamingSystemPrompt(rules, tone, translateTo) },
+      { role: "system", content: buildStreamingSystemPrompt(orderGuidance(guidance), tone, translateTo, language) },
       { role: "user", content: text }
     ]
   });

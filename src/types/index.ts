@@ -5,6 +5,8 @@ export interface CorrectionRequest {
   text: string;
   tone?: "neutral" | "formal" | "casual" | "confident" | "friendly";
   translateTo?: string; // ISO language name, optional
+  language?: string; // language the text is written in; omit to auto-detect (see lib/languages.ts)
+  auto?: boolean; // true for as-you-type checks: separate rate limit, not saved to history
 }
 
 export interface CorrectionResponse {
@@ -24,6 +26,7 @@ export interface StyleRule {
 
 export interface RetrievalLogEntry {
   ruleText: string;
+  kind?: "rule" | "excerpt"; // absent on history entries written before style guides existed
   score: number;
   wasApplied: boolean;
 }

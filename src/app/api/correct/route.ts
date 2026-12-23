@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { retrieveRelevantRulesWithScores } from "@/lib/vectorStore";
+import { retrieveGuidance } from "@/lib/guidanceRetrieval";
 import { correctText } from "@/lib/groq";
 import { getHistoryCollection } from "@/lib/db";
 import { CorrectionRequest, RetrievalLogEntry } from "@/types";
@@ -22,14 +22,14 @@ export async function POST(req: NextRequest) {
     const body = (await req.json()) as CorrectionRequest;
     if (!body.text || !body.text.trim()) return NextResponse.json({ error: "text is required" }, { status: 400 });
 
-    const scoredRules = await retrieveRelevantRulesWithScores(body.text, userId);
-    const rules = scoredRules.map((s) => s.rule);
-    const result = await correctText(body.text, rules, body.tone, body.translateTo);
+    const guidance = await retrieveGuidance(body.text, userId);
+    const result = await correctText(body.text, guidance, body.tone, body.translateTo, body.language);
 
-    const retrievalLog = scoredRules.map((s) => ({
-      ruleText: s.rule.text,
-      score: s.score,
-      wasApplied: result.appliedRules.includes(s.rule.text)
+    const retrievalLog: RetrievalLogEntry[] = guidance.map((g) => ({
+      ruleText: g.text,
+      kind: g.kind,
+      score: g.score,
+      wasApplied: result.appliedRules.includes(g.text)
     }));
 
     const history = await getHistoryCollection();

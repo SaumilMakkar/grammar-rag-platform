@@ -37,6 +37,13 @@ export async function getRulesCollection() {
   return db.collection("style_rules");
 }
 
+// Chunks of the user's uploaded style guides. Unlike style_rules, this grows without
+// bound, which is the reason retrieval is needed at all.
+export async function getKnowledgeCollection() {
+  const db = await getDb();
+  return db.collection("knowledge_chunks");
+}
+
 export async function getHistoryCollection() {
   const db = await getDb();
   return db.collection("correction_history");

@@ -1,0 +1,24 @@
+TEST SENTENCES  (this file is NOT a style guide - don't upload it)
+=====================================================================
+Paste each line into the editor after uploading the guides in this folder.
+After each correction, look at the "applied rules" panel: the guide named in
+brackets should match the one listed here. The model may not apply every
+excerpt, so try a few.
+
+Sentence                                                              | Guide that should be retrieved
+----------------------------------------------------------------------|---------------------------------
+Please login to your account and then click on Settings.             | 2-technical-documentation-guide.md
+The user should utilize the dropdown to select a plan.               | 1 and 2
+The meeting is on 3/15/26 at 2pm and the budget is $2,500,000.       | 3-numbers-dates-and-units.md
+We had 25 attendees and 3 speakers, a 15% increase from last year.   | 3-numbers-dates-and-units.md
+Every salesman should ask the customer if he wants a receipt.        | 4-inclusive-language-guide.md
+Let's whitelist the server, it was a crazy bug on the master branch. | 4-inclusive-language-guide.md
+Dear Sir or Madam, we apologize for any inconvenience. Please do not hesitate to contact us. | 5-customer-email-and-support-guide.md
+We will get back to you shortly, as per my last email.               | 5-customer-email-and-support-guide.md
+We have leveraged synergy to deliver a very exciting e-mail tool!    | 1-company-writing-style.md
+
+Multi-topic paragraph (tests per-sentence retrieval):
+Please login to see the report. The report was written by the team in 2 days and costs $2,500,000. Every salesman can e-mail it.
+
+Control (should retrieve little or nothing relevant):
+The cat sat on the mat.

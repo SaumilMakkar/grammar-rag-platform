@@ -580,3 +580,199 @@ body::after {
   border-radius: 4px;
   padding: 0 2px;
 }
+
+/* Style-guide upload panel (reuses the rules-panel look) */
+.rules-panel .panel-hint { margin: 0 0 14px; opacity: 0.7; font-size: 0.85em; }
+.rules-panel li small { opacity: 0.6; }
+.rules-panel input[type="file"] { flex: 1; min-width: 0; }
+
+/* Final corrected text, shown as clean plain text under the diff */
+.final-text {
+  border: 1px solid rgba(77, 255, 160, 0.3);
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin: 0 0 16px;
+}
+.final-text-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+.final-text p {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.7;
+  color: var(--text);
+  white-space: pre-wrap;
+  user-select: text;
+}
+.copy-btn {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--neon);
+  background: transparent;
+  border: 1px solid rgba(77, 255, 160, 0.35);
+  border-radius: 999px;
+  padding: 2px 12px;
+  cursor: pointer;
+}
+.copy-btn:hover { background: var(--neon-soft); }
+
+/* Live (as-you-type) check toggle */
+.live-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  cursor: pointer;
+  user-select: none;
+}
+.live-toggle input { cursor: pointer; }
+
+/* ---------- Inline suggestions ---------- */
+.ie-wrap { position: relative; }
+
+/* The backdrop and the textarea must lay text out identically, or the underlines drift. */
+.ie-backdrop,
+.manuscript .ie-input {
+  font-family: var(--sans);
+  font-size: 1.05rem;
+  line-height: 1.6;
+  letter-spacing: normal;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: normal;
+  tab-size: 4;
+}
+
+.ie-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: transparent;
+  pointer-events: none;
+}
+
+.manuscript .ie-input {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  min-height: 160px;
+  resize: none;
+  overflow: hidden;
+  background: transparent;
+}
+
+.sugg-mark {
+  color: transparent;
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  text-decoration: underline wavy var(--danger);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+  border-radius: 3px;
+}
+.sugg-mark.is-active { background: color-mix(in srgb, var(--danger) 24%, transparent); }
+
+.sugg-pop {
+  position: absolute;
+  z-index: 5;
+  width: min(280px, 92%);
+  background: var(--panel-solid);
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.45);
+}
+.sugg-change { font-size: 0.95rem; line-height: 1.5; margin-bottom: 8px; word-break: break-word; }
+.sugg-change del { color: var(--danger); text-decoration: line-through; }
+.sugg-change ins { color: var(--neon); text-decoration: none; font-weight: 600; }
+.sugg-arrow { margin: 0 6px; color: var(--text-dim); }
+.sugg-remove { color: var(--text-dim); font-style: italic; margin-left: 6px; }
+.sugg-note { margin: 0 0 8px; font-family: var(--mono); font-size: 0.72rem; line-height: 1.45; color: var(--text-dim); }
+.sugg-actions { display: flex; gap: 8px; }
+.sugg-actions button {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  border-radius: 999px;
+  padding: 3px 14px;
+  cursor: pointer;
+  border: 1px solid rgba(77, 255, 160, 0.35);
+  background: transparent;
+  color: var(--neon);
+}
+.sugg-actions .sugg-accept { background: var(--neon-soft); font-weight: 600; }
+.sugg-actions button:hover { background: var(--neon-soft); }
+
+.accept-all-btn {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--neon);
+  background: transparent;
+  border: 1px solid rgba(77, 255, 160, 0.4);
+  border-radius: 999px;
+  padding: 8px 16px;
+  cursor: pointer;
+}
+.accept-all-btn:hover { background: var(--neon-soft); }
+
+/* ---------- Guide library ---------- */
+.lib-heading {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin: 18px 0 10px;
+}
+.lib-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.rules-panel .lib-chip {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  background: transparent;
+  border: 1px solid var(--panel-border);
+  border-radius: 999px;
+  padding: 4px 12px;
+  cursor: pointer;
+}
+.rules-panel .lib-chip.is-on { color: var(--neon); border-color: rgba(77, 255, 160, 0.5); background: var(--neon-soft); }
+
+.rules-panel .lib-list { max-height: 340px; overflow-y: auto; margin: 0 0 14px; padding-right: 4px; }
+.rules-panel .lib-item { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.rules-panel .lib-item { padding-left: 0; }
+.rules-panel .lib-item::before { display: none; }
+.lib-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lib-desc { font-size: 0.85rem; color: var(--text-dim); }
+.lib-meta { font-family: var(--mono); font-size: 0.68rem; color: var(--text-dim); opacity: 0.8; }
+.lib-empty { color: var(--text-dim); font-size: 0.85rem; }
+
+.rules-panel .lib-toggle {
+  flex-shrink: 0;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  color: var(--neon);
+  background: transparent;
+  border: 1px solid rgba(77, 255, 160, 0.4);
+  border-radius: 999px;
+  padding: 4px 14px;
+  cursor: pointer;
+  min-width: 78px;
+}
+.rules-panel .lib-toggle.is-added { background: var(--neon-soft); font-weight: 600; }
+.rules-panel .lib-toggle:disabled { opacity: 0.6; cursor: default; }
+
+.lib-upload { margin-top: 6px; }
+.lib-upload summary { cursor: pointer; font-family: var(--mono); font-size: 0.75rem; color: var(--text-dim); margin-bottom: 10px; }
+.rules-panel h3.lib-heading { background: none; }

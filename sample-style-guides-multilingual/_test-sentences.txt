@@ -1,0 +1,35 @@
+MULTILINGUAL TEST SENTENCES  (this file is NOT a style guide - don't upload it)
+================================================================================
+1. In the app, open the "Style guides" panel, pick Spanish / French / German in the library
+   and add the guides you need (no upload needed). The .md files in this folder are the sources
+   of those library guides; you can also upload them by hand.
+2. Set the "language" dropdown to match the sentence, or leave it on auto-detect.
+3. Paste a sentence. The correction should stay in the SAME language (never turn
+   into English or get translated), and the explanation should be in that language too.
+
+SPANISH  (guide: es-guia-de-estilo.md)
+  Por favor, loguéate en tu cuenta para continuar.
+  El informe fue escrito por el equipo ayer, y teníamos 3 informes y 25 clientes.
+  La reunión es el 15/03/26 a las diez y el usuario puede cambiar la opción.
+  Estimado señor o señora, gracias por escribirnos. Quedamos a la espera de sus noticias.
+
+FRENCH  (guide: fr-guide-de-style.md)
+  Merci de vous logger sur votre compte pour continuer.
+  Le rapport a été écrit par l'équipe hier, et nous avions 3 rapports et 25 clients.
+  La réunion a lieu le 15/03/26 à dix heures et l'utilisateur peut modifier le paramètre.
+  Madame, Monsieur, merci de votre message. Dans l'attente de votre retour.
+
+GERMAN  (guide: de-stilrichtlinie.md)
+  Bitte logge dich in dein Konto ein, um fortzufahren.
+  Der Bericht wurde gestern vom Team geschrieben, und wir hatten 3 Berichte und 25 Kunden.
+  Das Treffen findet am 15.03.26 um zehn Uhr statt und der Benutzer kann die Einstellung ändern.
+  Sehr geehrte Damen und Herren, danke für Ihre Nachricht.
+
+Things to check
+  - Corrections stay in the language you wrote (no silent translation).
+  - The "applied rules" pills / retrieval are about the right topic (sign-in, numbers, dates...).
+  - Control sentence: "El gato duerme sobre la alfombra." should retrieve little or nothing.
+  - Cross-language retrieval is the weak spot: an ENGLISH guide for SPANISH text matches
+    unreliably (measured), so for best results upload a guide in the language you write.
+  - Wrong language selected (e.g. "French" for a Spanish sentence): the model may "fix" it
+    into French. That's expected; use auto-detect if you're not sure.

@@ -5,6 +5,7 @@ import { useSession } from "next-auth/react";
 import Editor from "@/components/Editor";
 import SuggestionPanel from "@/components/SuggestionPanel";
 import RulesPanel from "@/components/RulesPanel";
+import KnowledgePanel from "@/components/KnowledgePanel";
 import { CorrectionResponse } from "@/types";
 import AuthButton from "@/components/AuthButton";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -38,6 +39,7 @@ export default function Home() {
           />
           <SuggestionPanel original={original} result={result} loading={loading} streaming={streamingText} />
           <RulesPanel />
+          <KnowledgePanel />
         </div>
       )}
 

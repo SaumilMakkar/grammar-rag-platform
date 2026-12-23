@@ -23,6 +23,16 @@ export async function retrieveRelevantRulesWithScores(
   minScore = 0.3
 ): Promise<ScoredRule[]> {
   const queryEmbedding = await embedText(text);
+  return searchRulesByEmbedding(queryEmbedding, userId, topK, minScore);
+}
+
+/** Same search, for callers that already hold the query embedding (e.g. per-sentence retrieval). */
+export async function searchRulesByEmbedding(
+  queryEmbedding: number[],
+  userId: string,
+  topK = 4,
+  minScore = 0.3
+): Promise<ScoredRule[]> {
   const collection = await getRulesCollection();
 
   const results = await collection

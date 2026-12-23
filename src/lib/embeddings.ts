@@ -2,16 +2,20 @@ import { pipeline, Pipeline } from "@xenova/transformers";
 
 // Runs fully locally — no API key, no network call per request.
 // Model downloads once (~25MB) and is cached on first use.
-let extractor: Pipeline | null = null;
+//
+// The *promise* is cached, not the finished model. Retrieval embeds several sentences
+// concurrently, and on a cold start each of those calls would otherwise begin its own
+// download/load of the same model files at the same time, racing on the cache directory.
+let extractorPromise: Promise<Pipeline> | null = null;
 
-async function getExtractor() {
-  if (!extractor) {
-    extractor = (await pipeline(
-      "feature-extraction",
-      "Xenova/all-MiniLM-L6-v2"
-    )) as Pipeline;
+function getExtractor(): Promise<Pipeline> {
+  if (!extractorPromise) {
+    extractorPromise = (pipeline("feature-extraction", "Xenova/all-MiniLM-L6-v2") as Promise<Pipeline>).catch((err) => {
+      extractorPromise = null; // a failed load must not be remembered, or every later call fails too
+      throw err;
+    });
   }
-  return extractor;
+  return extractorPromise;
 }
 
 export async function embedText(text: string): Promise<number[]> {

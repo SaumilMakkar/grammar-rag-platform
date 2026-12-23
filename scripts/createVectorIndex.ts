@@ -1,8 +1,8 @@
 import "./loadEnv";
-import { getRulesCollection } from "../src/lib/db";
+import { Collection } from "mongodb";
+import { getDb, getKnowledgeCollection, getRulesCollection } from "../src/lib/db";
 
-const INDEX_NAME = "style_rules_vector_index";
-
+// Both collections hold 384-dim all-MiniLM-L6-v2 embeddings and are searched per user.
 const DEFINITION = {
   fields: [
     {
@@ -18,27 +18,30 @@ const DEFINITION = {
   ]
 };
 
-async function main() {
-  const collection = await getRulesCollection();
-
+async function ensureIndex(collection: Collection, name: string) {
   try {
-    await collection.createSearchIndex({
-      name: INDEX_NAME,
-      type: "vectorSearch",
-      definition: DEFINITION
-    });
-    console.log("Vector index creation requested — it builds asynchronously.");
-    console.log("Check status in Atlas UI under your collection's 'Search Indexes' tab.");
+    await collection.createSearchIndex({ name, type: "vectorSearch", definition: DEFINITION });
+    console.log(`${name}: creation requested — it builds asynchronously.`);
   } catch (err) {
     if (err instanceof Error && "code" in err && err.code === 68) {
-      console.log(`${INDEX_NAME} already exists — syncing its definition instead.`);
-      await collection.updateSearchIndex(INDEX_NAME, DEFINITION);
-      console.log("Definition update requested — it rebuilds asynchronously.");
+      console.log(`${name} already exists — syncing its definition instead.`);
+      await collection.updateSearchIndex(name, DEFINITION);
+      console.log(`${name}: definition update requested — it rebuilds asynchronously.`);
     } else {
       throw err;
     }
   }
+}
 
+async function main() {
+  // A collection must exist before a search index can be created on it.
+  const knowledge = await getKnowledgeCollection();
+  await (await getDb()).createCollection("knowledge_chunks").catch(() => {});
+
+  await ensureIndex(await getRulesCollection(), "style_rules_vector_index");
+  await ensureIndex(knowledge, "knowledge_vector_index");
+
+  console.log("Check status in Atlas under each collection's 'Search Indexes' tab.");
   process.exit(0);
 }
 
